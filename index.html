@@ -67,6 +67,8 @@
   .lead{font-size:19px;color:var(--silver);max-width:620px;margin:0 0 36px}
   h3{font-family:"Oswald";font-weight:500;font-size:22px;letter-spacing:.01em;margin:40px 0 6px}
   .hint{color:var(--real);font-size:14.5px;margin:0 0 14px}
+  .dica-box{border-left:3px solid var(--sky);background:rgba(66,66,255,.08);border-radius:var(--r);padding:14px 18px;margin:0 0 22px;font-size:14.5px;line-height:1.55;color:var(--real)}
+  .dica-box b{color:var(--snow);display:block;margin-bottom:4px}
 
   /* campos */
   label.f{display:block;margin:0 0 26px}
@@ -278,7 +280,7 @@
         <label class="pre-item"><input type="checkbox">
           <div><strong>Git <span style="color:var(--asfalt);font-weight:300">(só no Windows)</span></strong>
           <p>Recomendado: deixa o agente mais esperto para rodar comandos. Sem ele também funciona. Na instalação, é só clicar em "Next" em tudo.</p>
-          <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener">Baixar o Git →</a></div></label>
+          <a href="https://git-scm.com/download/win" target="_blank" rel="noopener">Baixar o Git →</a></div></label>
       </div>
       <div class="contador" id="contador"><b>0</b> de 3 instalados</div>
     </section>
@@ -298,12 +300,14 @@
         <small>Fale do dia a dia, não só do cargo. Quanto mais real, melhor o agente te entende.</small></label>
       <h3>Como você atua</h3>
       <div class="opcoes" data-for="perfil">
+        <button type="button" data-v="Planejamento"><b>Planejamento</b><span>Estratégia e conceito</span></button>
+        <button type="button" data-v="Arquitetura"><b>Arquitetura</b><span>Projeto de espaço</span></button>
+        <button type="button" data-v="Criação"><b>Criação</b><span>Design e conteúdo</span></button>
         <button type="button" data-v="Produção / Operação de eventos"><b>Produção</b><span>Operação de eventos</span></button>
-        <button type="button" data-v="Gestão / Liderança"><b>Gestão</b><span>Liderança de time</span></button>
-        <button type="button" data-v="Especialista / Analista / Coordenação"><b>Especialista</b><span>Análise e coordenação</span></button>
-        <button type="button" data-v="Atendimento / Comercial"><b>Atendimento</b><span>Comercial e cliente</span></button>
+        <button type="button" data-v="Gestão / Liderança"><b>Gestão</b><span>Projetos e time</span></button>
+        <button type="button" data-v="Financeiro"><b>Financeiro</b><span>Custos e pagamentos</span></button>
       </div>
-      <select id="perfil" class="esc"><option>Produção / Operação de eventos</option><option>Gestão / Liderança</option><option>Especialista / Analista / Coordenação</option><option>Atendimento / Comercial</option></select>
+      <select id="perfil" class="esc"><option>Planejamento</option><option>Arquitetura</option><option>Criação</option><option selected>Produção / Operação de eventos</option><option>Gestão / Liderança</option><option>Financeiro</option></select>
       <label class="f" style="margin-top:26px"><span>Onde você vai usar</span>
         <select id="ide"><option>Claude Desktop</option><option>Claude Code (terminal)</option><option>ChatGPT / Codex</option><option>VS Code</option><option>Cursor</option></select></label>
     </section>
@@ -360,6 +364,7 @@
       <div class="kicker">Passo 3 de 5</div>
       <h2>Suas <em>frentes</em>.</h2>
       <p class="lead">Cada frente vira uma pasta separada no seu OS. O agente nunca mistura uma com a outra. Pode ser o trabalho na nSco, a vida pessoal ou um cliente grande.</p>
+      <div class="dica-box"><b>Claude no trabalho e ChatGPT no pessoal?</b> Faça dois OS. Preencha este formulário uma vez só com a frente da nSco (em "Onde você vai usar", escolha Claude Desktop) e outra vez só com a frente pessoal (escolha ChatGPT / Codex). Cada OS fica numa pasta, com os seus próprios conectores, e um nunca enxerga o outro.</div>
       <div id="ctxs"></div>
       <button class="btn ghost small" id="addctx" type="button">+ Outra frente</button>
     </section>
