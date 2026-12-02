@@ -86,6 +86,9 @@ const PREMIOS = {
 const RODA = ["desconto","miniatura","desconto","miniatura","desconto","miniatura","desconto","miniatura","desconto","miniatura"];
 const TITULO_RESULTADO = "Parabéns!";
 const FATIAS = RODA.map(t => ({tipo:t, peso: PREMIOS[t].chance / RODA.filter(x=>x===t).length}));
+/* Planilha de contagem (Apps Script /exec). Vazio = roleta sem teto e sem registro.
+   Nome do tablet: abrir o link com ?tablet=Nome uma vez, fica salvo no aparelho. */
+const PLANILHA_URL = "https://script.google.com/macros/s/AKfycbzrjvLTlaPBYPi9N0UdkgWlvCe34nfKkrVwXOm_cBKKjNvSChVthpKbZZd82xGeRVBn/exec";
 const SOM = true;              // tique ao passar pelas fatias
 const VEL_MAX = 760;           // graus por segundo girando
 const PARAR_MIN_MS = 700;      // tempo mínimo girando antes de aceitar o "parar"
@@ -160,7 +163,7 @@ function desenha(){ wheel.style.transform = `rotate(${ang}deg)`;
 
 function loop(t){
   const dt = Math.min(.05, (t - ultimo) / 1000); ultimo = t;
-  if (estado === 'girando'){
+  if (estado === 'girando' || estado === 'consultando'){
     vel = Math.min(VEL_MAX, vel + VEL_MAX * dt / .6);
     ang += vel * dt;
   } else if (estado === 'parando'){
@@ -179,9 +182,56 @@ function girar(){
   btn.textContent = 'Parar'; btn.classList.remove('pulse');
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
 }
+/* ===== contagem na planilha ===== */
+const qs = new URLSearchParams(location.search);
+const ENDPOINT = qs.get('api') || (PLANILHA_URL.startsWith('https://') ? PLANILHA_URL : '');
+const TABLET = (()=>{ try {
+  let t = qs.get('tablet'); if (t) localStorage.setItem('roleta_tablet', t);
+  t = localStorage.getItem('roleta_tablet');
+  if (!t){ t = 'Tablet-' + Math.floor(rnd()*36**4).toString(36).toUpperCase(); localStorage.setItem('roleta_tablet', t); }
+  return t; } catch(e){ return 'Tablet'; } })();
+function novoId(){ return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.floor(rnd()*1e9).toString(36)); }
+async function envia(obj, ms){
+  const ctl = new AbortController(), tm = setTimeout(()=>ctl.abort(), ms);
+  try {
+    const r = await fetch(ENDPOINT, {method:'POST', body:JSON.stringify(obj), signal:ctl.signal, redirect:'follow'});
+    const j = await r.json(); if (!j.ok) throw new Error(j.erro || 'falhou'); return j;
+  } finally { clearTimeout(tm); }
+}
+function lerFila(){ try { return JSON.parse(localStorage.getItem('roleta_fila') || '[]'); } catch(e){ return []; } }
+function gravaFila(f){ try { localStorage.setItem('roleta_fila', JSON.stringify(f)); } catch(e){} }
+function guarda(item){ const f = lerFila(); f.push(item); gravaFila(f); }
+let esvaziando = false;
+async function esvaziaFila(){
+  if (!ENDPOINT || esvaziando) return; esvaziando = true;
+  try { while (lerFila().length){ const item = lerFila()[0]; await envia(item, 10000);
+      gravaFila(lerFila().filter(x => x.id !== item.id)); } }
+  catch(e){} finally { esvaziando = false; }
+}
+setInterval(esvaziaFila, 20000); window.addEventListener('online', esvaziaFila); esvaziaFila();
+
+async function decide(quer){
+  if (!ENDPOINT) return quer;
+  const giro = {acao:'girar', id:novoId(), tablet:TABLET, quer, ts:Date.now()};
+  const semRede = () => guarda({...giro, acao:'registrar', resultado:'miniatura'});
+  if (quer === 'desconto'){
+    try { const r = await envia(giro, 5000); return r.resultado === 'desconto' ? 'desconto' : 'miniatura'; }
+    catch(e){ semRede(); return 'miniatura'; }      // sem resposta: nunca entrega cupom
+  }
+  envia(giro, 10000).catch(semRede);                 // miniatura não precisa esperar a planilha
+  return 'miniatura';
+}
+function fatiaDoTipo(tipo){
+  const op = FATIAS.map((f,i)=>f.tipo===tipo ? i : -1).filter(i=>i>=0);
+  return op[Math.floor(rnd()*op.length)];
+}
+
 function parar(){
-  if (performance.now() - tInicio < PARAR_MIN_MS) return;
-  const alvo = sorteia();
+  if (estado !== 'girando' || performance.now() - tInicio < PARAR_MIN_MS) return;
+  estado = 'consultando'; btn.classList.add('hide');
+  decide(FATIAS[sorteia()].tipo).then(tipo => iniciaParada(fatiaDoTipo(tipo)));
+}
+function iniciaParada(alvo){
   const folga = PASSO/2 - 4;                       // nunca para em cima da linha
   const desvio = (rnd()*2 - 1) * folga;
   const angFinal = -(alvo * PASSO) - desvio;       // ângulo que deixa o alvo embaixo da seta
