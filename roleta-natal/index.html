@@ -181,7 +181,9 @@ function girar(){
   estado = 'girando'; vel = 0; tInicio = performance.now(); ultimo = tInicio;
   btn.textContent = 'Parar'; btn.classList.remove('pulse');
   cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  giroAtual = decide(FATIAS[sorteia()].tipo);   // consulta a planilha enquanto a roda gira
 }
+let giroAtual = null;
 /* ===== contagem na planilha ===== */
 const qs = new URLSearchParams(location.search);
 const ENDPOINT = qs.get('api') || (PLANILHA_URL.startsWith('https://') ? PLANILHA_URL : '');
@@ -215,7 +217,7 @@ async function decide(quer){
   const giro = {acao:'girar', id:novoId(), tablet:TABLET, quer, ts:Date.now()};
   const semRede = () => guarda({...giro, acao:'registrar', resultado:'miniatura'});
   if (quer === 'desconto'){
-    try { const r = await envia(giro, 5000); return r.resultado === 'desconto' ? 'desconto' : 'miniatura'; }
+    try { const r = await envia(giro, 12000); return r.resultado === 'desconto' ? 'desconto' : 'miniatura'; }
     catch(e){ semRede(); return 'miniatura'; }      // sem resposta: nunca entrega cupom
   }
   envia(giro, 10000).catch(semRede);                 // miniatura não precisa esperar a planilha
@@ -229,7 +231,7 @@ function fatiaDoTipo(tipo){
 function parar(){
   if (estado !== 'girando' || performance.now() - tInicio < PARAR_MIN_MS) return;
   estado = 'consultando'; btn.classList.add('hide');
-  decide(FATIAS[sorteia()].tipo).then(tipo => iniciaParada(fatiaDoTipo(tipo)));
+  giroAtual.then(tipo => iniciaParada(fatiaDoTipo(tipo)));
 }
 function iniciaParada(alvo){
   const folga = PASSO/2 - 4;                       // nunca para em cima da linha
