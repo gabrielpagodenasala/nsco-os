@@ -1031,7 +1031,11 @@ if (typeof module !== "undefined") module.exports = { validar: validar, gerarArq
     $("#prompt-skills").textContent = "Instale as skills do meu OS. Na raiz desta pasta existe a pasta .claude/skills com estas skills: " +
       sks.join(", ") + ". Copie cada uma, com todos os arquivos e subpastas, para a minha pasta pessoal de skills do agente " +
       "(no Claude: a pasta .claude\\skills dentro da minha pasta de usuário do Windows). Crie a pasta se não existir. " +
-      "Não apague nem substitua nenhuma skill que já esteja lá sem me perguntar. No fim, liste o que foi copiado e confirme que as skills aparecem para você.";
+      "Não apague nem substitua nenhuma skill que já esteja lá sem me perguntar. " +
+      "Se a pasta .claude/skills não estiver aqui ou alguma skill der erro, baixe do repositório oficial do MeuOS: " +
+      "https://github.com/ferjrbh/meuos-skills/tree/main/skills/NOME (troque NOME pelo nome da skill). " +
+      "O arquivo principal fica em https://raw.githubusercontent.com/ferjrbh/meuos-skills/main/skills/NOME/SKILL.md; " +
+      "se a pasta da skill tiver outros arquivos ou subpastas, baixe todos. No fim, liste o que foi copiado e confirme que as skills aparecem para você.";
     var prev = $("#preview"); prev.innerHTML = "";
     g.arquivos.forEach(function(f){
       var h = document.createElement("p"); h.textContent = f.path;
