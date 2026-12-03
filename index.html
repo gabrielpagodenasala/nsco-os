@@ -381,7 +381,7 @@
     <section class="step" data-step="5" hidden>
       <div class="kicker">Passo 5 de 5</div>
       <h2>Tá <em>pronto</em>.</h2>
-      <p class="lead">Confere a pasta que vai ser criada e baixa. Depois são 3 passos rápidos.</p>
+      <p class="lead">Confere a pasta que vai ser criada e baixa. Depois são 4 passos rápidos.</p>
       <div class="tree" id="tree"></div>
       <div style="margin-top:24px"><button class="btn grande" id="baixar" type="button">Baixar meu OS <span class="seta">↓</span></button></div>
       <div class="ok" id="ok">Baixou. Agora segue aqui embaixo.</div>
@@ -397,7 +397,13 @@
         <label class="feito"><input type="checkbox" class="fim"> Feito</label>
       </div>
       <div class="etapa">
-        <h3><span class="num">2</span> Liga os conectores</h3>
+        <h3><span class="num">2</span> Instala as skills</h3>
+        <p class="hint">As skills vêm dentro do zip, mas o Claude só usa depois de instaladas. Copie o texto abaixo e cole no Claude, com a pasta do seu OS aberta.</p>
+        <div class="missao"><div><b>Instalar minhas skills</b><p id="prompt-skills">Instale as skills do meu OS.</p></div><button class="btn ghost small copiar" type="button">Copiar</button></div>
+        <p class="hint" style="margin-top:12px">Se alguma não aparecer, digite <b style="color:var(--snow)">/reload-skills</b> ou feche e abra uma sessão nova. Para conferir, pergunte: "quais skills você tem?".</p>
+      </div>
+      <div class="etapa">
+        <h3><span class="num">3</span> Liga os conectores</h3>
         <ol>
           <li>No chat do Claude, clique no <b>+</b> e passe o mouse em <b>Connectors</b>.</li>
           <li>Ative <b>Gmail</b>, <b>Google Drive</b> e <b>Google Calendar</b>. Na primeira vez, entre com o seu e-mail da nSco e autorize.</li>
@@ -407,7 +413,7 @@
         <label class="feito"><input type="checkbox" class="fim"> Feito</label>
       </div>
       <div class="etapa">
-        <h3><span class="num">3</span> Testa se tudo conectou</h3>
+        <h3><span class="num">4</span> Testa se tudo conectou</h3>
         <p class="hint">Copie e cole uma por vez no Claude, nessa ordem. Se uma falhar, já sabe onde está o problema.</p>
         <div class="missao"><div><b>Leu o meu OS?</b><p>Sabe o esquema do meu OS? Me diga meu nome, meus contextos, meu foco e minhas regras.</p></div><button class="btn ghost small copiar" type="button">Copiar</button></div>
         <div class="missao"><div><b>Pesquisa na internet</b><p>Pesquise na internet as 3 maiores feiras de eventos e live marketing do Brasil em 2027, com data, cidade e o link da fonte de cada uma.</p></div><button class="btn ghost small copiar" type="button">Copiar</button></div>
@@ -416,7 +422,7 @@
         <p class="hint" style="margin-top:18px">No fim do dia, diga: <b style="color:var(--snow)">"fim do dia"</b>. É assim que o agente aprende com você.</p>
       </div>
       <div class="final" id="final" aria-live="polite">
-        <p class="falta" id="falta">Faltam 6 de 6 itens</p>
+        <p class="falta" id="falta">Faltam 7 de 7 itens</p>
         <div class="selo" id="selo">Finalizado e conferido</div>
         <p class="sub">Seu OS está no ar, conectado e testado. Agora é só usar.</p>
       </div>
@@ -1016,6 +1022,15 @@ if (typeof module !== "undefined") module.exports = { validar: validar, gerarArq
       if (!vistos[linha]) { vistos[linha] = 1; linhas.push(linha); }
     });
     $("#tree").textContent = linhas.join("\n");
+    var sks = [];
+    g.arquivos.forEach(function(f){
+      var p = f.path.slice(g.pasta.length + 1).split("/");
+      if (p[0] === ".claude" && p[1] === "skills" && sks.indexOf(p[2]) < 0) sks.push(p[2]);
+    });
+    $("#prompt-skills").textContent = "Instale as skills do meu OS. Na raiz desta pasta existe a pasta .claude/skills com estas skills: " +
+      sks.join(", ") + ". Copie cada uma, com todos os arquivos e subpastas, para a minha pasta pessoal de skills do agente " +
+      "(no Claude: a pasta .claude\\skills dentro da minha pasta de usuário do Windows). Crie a pasta se não existir. " +
+      "Não apague nem substitua nenhuma skill que já esteja lá sem me perguntar. No fim, liste o que foi copiado e confirme que as skills aparecem para você.";
     var prev = $("#preview"); prev.innerHTML = "";
     g.arquivos.forEach(function(f){
       var h = document.createElement("p"); h.textContent = f.path;
@@ -1113,7 +1128,7 @@ if (typeof module !== "undefined") module.exports = { validar: validar, gerarArq
     try { document.execCommand("copy"); } catch (e) {} t.remove();
   }
 
-  // fechamento: 2 etapas + 4 testes
+  // fechamento: 2 etapas + instalar skills + 4 testes
   $$(".missao").forEach(function(m){ var c = document.createElement("input"); c.type = "checkbox"; c.className = "ck fim"; c.title = "Funcionou"; m.insertBefore(c, m.firstChild); });
   function conferir(){
     var t = $$(".fim"), f = t.filter(function(i){ return i.checked; }).length, falta = t.length - f;
