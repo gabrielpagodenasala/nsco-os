@@ -113,8 +113,8 @@
   </div>
 
 <script>
-  // Endereço do fluxo no n8n. Preenchido na publicação.
-  const WEBHOOK_URL = "https://n8n-k5ro.srv1844289.hstgr.cloud/webhook/sugestao-naSala";
+  // Endpoint do Apps Script da nSco (envia o e-mail com o print).
+  const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz6DebzpjLEW-DIdHRpvHHLN3ULrPdKKpKbroGiVbzUhuIKaDtnG6_WgwIP7IEHeLbRzQ/exec";
 
   const f = document.getElementById('f');
   const fileInput = document.getElementById('arquivo');
@@ -168,12 +168,12 @@
     };
 
     try {
-      const r = await fetch(WEBHOOK_URL, {
+      await fetch(WEBHOOK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      if (!r.ok) throw new Error('status ' + r.status);
       f.reset();
       rm.click();
       msg.textContent = '✓ Recebido! Valeu por reportar — o time de desenvolvimento já vai ver.';
