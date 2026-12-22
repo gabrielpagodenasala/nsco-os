@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reportar algo no ERP — nSco.</title>
+<style>
+  :root{
+    --navy:#101828; --ink:#1e293b; --blue:#2563eb; --blue-d:#1d4ed8;
+    --blue-light:#eff6ff; --gray:#64748b; --border:#e2e8f0; --bg:#f1f5f9;
+    --red:#dc2626; --green:#16a34a; --amber:#b45309;
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    line-height:1.5; padding:16px; }
+  .card{ max-width:560px; margin:0 auto; background:#fff; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; box-shadow:0 4px 24px rgba(16,24,40,.06); }
+  .head{ background:var(--navy); color:#fff; padding:22px 24px; }
+  .eyebrow{ font-size:11px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+    color:#93c5fd; }
+  .head h1{ margin:6px 0 4px; font-size:21px; line-height:1.25; }
+  .head p{ margin:0; font-size:13px; color:#cbd5e1; }
+  form{ padding:20px 24px 24px; }
+  .field{ margin-bottom:16px; }
+  label{ display:block; font-size:13px; font-weight:700; color:var(--navy); margin-bottom:6px; }
+  label .req{ color:var(--red); }
+  label .hint{ font-weight:400; color:var(--gray); font-size:12px; }
+  input[type=text], select, textarea{ width:100%; border:1px solid var(--border); border-radius:10px;
+    padding:11px 12px; font-size:15px; font-family:inherit; color:var(--ink); background:#fff; }
+  input[type=text]:focus, select:focus, textarea:focus{ outline:none; border-color:var(--blue);
+    box-shadow:0 0 0 3px rgba(37,99,235,.12); }
+  textarea{ resize:vertical; min-height:80px; }
+  .types{ display:flex; gap:8px; }
+  .types label{ flex:1; margin:0; cursor:pointer; }
+  .types input{ position:absolute; opacity:0; width:0; height:0; }
+  .types .opt{ display:block; text-align:center; border:1px solid var(--border); border-radius:10px;
+    padding:10px 6px; font-size:13px; font-weight:700; color:var(--gray); transition:.12s; }
+  .types .opt .em{ display:block; font-size:18px; margin-bottom:2px; }
+  .types input:checked + .opt{ border-color:var(--blue); background:var(--blue-light); color:var(--blue-d); }
+  .drop{ border:2px dashed #93c5fd; border-radius:12px; background:var(--blue-light); padding:18px;
+    text-align:center; cursor:pointer; color:var(--blue-d); font-size:14px; }
+  .drop input{ display:none; }
+  .drop.has{ border-style:solid; }
+  #preview{ margin-top:10px; display:none; }
+  #preview img{ max-width:100%; max-height:220px; border-radius:10px; border:1px solid var(--border); }
+  #preview .rm{ display:inline-block; margin-top:6px; font-size:12px; color:var(--red); cursor:pointer;
+    text-decoration:underline; }
+  .btn{ width:100%; border:none; border-radius:12px; background:var(--blue); color:#fff;
+    font-size:16px; font-weight:700; padding:14px; cursor:pointer; margin-top:4px; }
+  .btn:hover{ background:var(--blue-d); }
+  .btn:disabled{ opacity:.55; cursor:default; }
+  .foot{ text-align:center; font-size:11px; color:var(--gray); margin-top:14px; }
+  .msg{ display:none; border-radius:12px; padding:14px 16px; font-size:14px; margin-top:4px; }
+  .msg.ok{ display:block; background:#f0fdf4; border:1px solid #bbf7d0; color:var(--green); }
+  .msg.err{ display:block; background:#fef2f2; border:1px solid #fecaca; color:var(--red); }
+  .sending{ display:none; text-align:center; color:var(--gray); font-size:14px; padding:8px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="eyebrow">nSco. · naSala · Canal de sugestões</div>
+      <h1>Achou algo pra melhorar ou consertar?</h1>
+      <p>Toda sugestão e cada problema vêm para cá. Quanto mais detalhe e print, mais rápido vira solução.</p>
+    </div>
+
+    <form id="f">
+      <div class="field">
+        <label for="nome">Seu nome <span class="req">*</span></label>
+        <input type="text" id="nome" name="nome" required autocomplete="name">
+      </div>
+
+      <div class="field">
+        <label>O que é? <span class="req">*</span></label>
+        <div class="types">
+          <label><input type="radio" name="tipo" value="Bug (algo quebrado)" required><span class="opt"><span class="em">🐞</span>Algo quebrado</span></label>
+          <label><input type="radio" name="tipo" value="Melhoria (ideia)"><span class="opt"><span class="em">💡</span>Uma ideia</span></label>
+          <label><input type="radio" name="tipo" value="Dúvida"><span class="opt"><span class="em">❓</span>Dúvida</span></label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="tela">Em qual tela / menu do ERP? <span class="hint">(ex.: Programar pagamento, Meu Painel)</span></label>
+        <input type="text" id="tela" name="tela" placeholder="Onde você estava quando viu isso">
+      </div>
+
+      <div class="field">
+        <label for="oque">O que acontece hoje? <span class="req">*</span></label>
+        <textarea id="oque" name="oque" required placeholder="Descreve o que você viu, o passo a passo se der"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="esperava">O que você esperava que acontecesse? <span class="hint">(se for ideia, como imagina)</span></label>
+        <textarea id="esperava" name="esperava" placeholder="Como deveria ser, no seu ver"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Print <span class="hint">(ajuda muito — tira um print da tela)</span></label>
+        <label class="drop" id="drop">
+          <input type="file" id="arquivo" accept="image/*">
+          <span id="dropTxt">📎 Toque para anexar um print</span>
+        </label>
+        <div id="preview"><img id="previmg" alt="prévia"><br><span class="rm" id="rm">remover print</span></div>
+      </div>
+
+      <button type="submit" class="btn" id="btn">Enviar sugestão</button>
+      <div class="sending" id="sending">Enviando…</div>
+      <div class="msg" id="msg"></div>
+      <div class="foot">Vai direto para o time de desenvolvimento da nSco.</div>
+    </form>
+  </div>
+
+<script>
+  // Endereço do fluxo no n8n. Preenchido na publicação.
+  const WEBHOOK_URL = "https://n8n-k5ro.srv1844289.hstgr.cloud/webhook/sugestao-naSala";
+
+  const f = document.getElementById('f');
+  const fileInput = document.getElementById('arquivo');
+  const drop = document.getElementById('drop');
+  const dropTxt = document.getElementById('dropTxt');
+  const preview = document.getElementById('preview');
+  const previmg = document.getElementById('previmg');
+  const rm = document.getElementById('rm');
+  const btn = document.getElementById('btn');
+  const sending = document.getElementById('sending');
+  const msg = document.getElementById('msg');
+  let imagemBase64 = null, imagemNome = null, imagemTipo = null;
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { alert('O print é muito grande (máx. 8 MB). Tenta um menor.'); fileInput.value=''; return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      imagemBase64 = e.target.result.split(',')[1];
+      imagemNome = file.name; imagemTipo = file.type;
+      previmg.src = e.target.result;
+      preview.style.display = 'block';
+      drop.classList.add('has');
+      dropTxt.textContent = '✓ Print anexado';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  rm.addEventListener('click', () => {
+    imagemBase64 = imagemNome = imagemTipo = null;
+    fileInput.value = '';
+    preview.style.display = 'none';
+    drop.classList.remove('has');
+    dropTxt.textContent = '📎 Toque para anexar um print';
+  });
+
+  f.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    msg.className = 'msg';
+    btn.disabled = true; sending.style.display = 'block';
+
+    const payload = {
+      nome: f.nome.value.trim(),
+      tipo: (f.querySelector('input[name=tipo]:checked')||{}).value || '',
+      tela: f.tela.value.trim(),
+      oque: f.oque.value.trim(),
+      esperava: f.esperava.value.trim(),
+      enviadoEm: new Date().toLocaleString('pt-BR'),
+      imagemBase64, imagemNome, imagemTipo
+    };
+
+    try {
+      const r = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (!r.ok) throw new Error('status ' + r.status);
+      f.reset();
+      rm.click();
+      msg.textContent = '✓ Recebido! Valeu por reportar — o time de desenvolvimento já vai ver.';
+      msg.className = 'msg ok';
+    } catch (err) {
+      msg.textContent = 'Deu um problema no envio. Tenta de novo em um minuto.';
+      msg.className = 'msg err';
+    } finally {
+      btn.disabled = false; sending.style.display = 'none';
+    }
+  });
+</script>
+</body>
+</html>
